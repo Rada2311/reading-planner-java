@@ -1,0 +1,49 @@
+name: Reading Planner CI/CD
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-dependency-path: pom.xml
+      - name: Build and test
+        run: mvn -B -ntp clean verify
+      - name: Check executable JAR
+        run: |
+          java -jar target/reading-planner.jar 320 80 7 | tee result.txt
+          grep -Fx 'Страниц в день: 35' result.txt
+        shell: bash
+      - uses: actions/upload-artifact@v6
+        with:
+          name: reading-planner
+          path: target/reading-planner.jar
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: reading-planner
+      - name: Publish JAR to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" \
+            reading-planner.jar --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --title "Reading Planner #$GITHUB_RUN_NUMBER" \
+            --notes "Java 17: java -jar reading-planner.jar 320 80 7"
