@@ -15,13 +15,12 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-          cache-dependency-path: pom.xml
       - name: Build and test
         run: mvn -B -ntp clean verify
       - name: Check executable JAR
         run: |
-          java -jar target/reading-planner.jar 320 80 7 | tee result.txt
-          grep -Fx 'Страниц в день: 35' result.txt
+          java -jar target/reading-planner.jar 320 80 7 |
+            grep -Fx 'Страниц в день: 35'
         shell: bash
       - uses: actions/upload-artifact@v6
         with:
@@ -43,7 +42,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" \
-            reading-planner.jar --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" --title "Reading Planner #$GITHUB_RUN_NUMBER" \
+          tag="build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          gh release create "$tag" reading-planner.jar \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Reading Planner #$GITHUB_RUN_NUMBER" \
             --notes "Java 17: java -jar reading-planner.jar 320 80 7"
