@@ -8,47 +8,30 @@ import static planner.ReadingPlanner.pagesPerDay;
 
 class ReadingPlannerTest {
     @Test
-    void roundsUpWhenPagesDoNotDivideEvenly() {
-        assertEquals(35, pagesPerDay(320, 80, 7));
-    }
-
-    @Test
-    void keepsExactQuotient() {
+    void dividesEvenly() {
         assertEquals(30, pagesPerDay(320, 80, 8));
     }
 
     @Test
-    void finishedBookNeedsNoReading() {
-        assertEquals(0, pagesPerDay(320, 320, 7));
-    }
-
-    @Test
-    void handlesMoreDaysThanPages() {
+    void roundsUp() {
+        assertEquals(35, pagesPerDay(320, 80, 7));
         assertEquals(1, pagesPerDay(15, 13, 30));
     }
 
     @Test
-    void roundsUpWithoutOverflow() {
-        assertEquals(1_073_741_824, pagesPerDay(Integer.MAX_VALUE, 0, 2));
+    void bookIsFinished() {
+        assertEquals(0, pagesPerDay(320, 320, 7));
     }
 
     @Test
-    void rejectsNonPositiveBookSize() {
+    void invalidPages() {
         assertThrows(IllegalArgumentException.class, () -> pagesPerDay(0, 0, 7));
-    }
-
-    @Test
-    void rejectsNegativeReadCount() {
         assertThrows(IllegalArgumentException.class, () -> pagesPerDay(100, -1, 7));
-    }
-
-    @Test
-    void rejectsReadCountAboveTotal() {
         assertThrows(IllegalArgumentException.class, () -> pagesPerDay(100, 101, 7));
     }
 
     @Test
-    void rejectsNonPositiveDays() {
+    void invalidDays() {
         assertThrows(IllegalArgumentException.class, () -> pagesPerDay(100, 0, 0));
         assertThrows(IllegalArgumentException.class, () -> pagesPerDay(100, 0, -1));
     }

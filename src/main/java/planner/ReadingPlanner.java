@@ -12,12 +12,12 @@ public class ReadingPlanner {
             throw new IllegalArgumentException("Число дней должно быть положительным.");
         }
 
-        int left = total - read;
-        int pages = left / days;
-        if (left % days != 0) {
-            pages++;
+        int remaining = total - read;
+        int dailyPages = remaining / days;
+        if (remaining % days != 0) {
+            dailyPages++;
         }
-        return pages;
+        return dailyPages;
     }
 
     public static void main(String[] args) {
@@ -30,10 +30,10 @@ public class ReadingPlanner {
             int total = Integer.parseInt(args[0]);
             int read = Integer.parseInt(args[1]);
             int days = Integer.parseInt(args[2]);
-            int pages = pagesPerDay(total, read, days);
+            int dailyPages = pagesPerDay(total, read, days);
 
             System.out.println("Осталось страниц: " + (total - read));
-            System.out.println("Страниц в день: " + pages);
+            System.out.println("Страниц в день: " + dailyPages);
         } catch (NumberFormatException e) {
             System.err.println("Введите три целых числа.");
             System.exit(1);
